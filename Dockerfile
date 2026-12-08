@@ -10,7 +10,7 @@
 #   docker buildx build --platform linux/arm64 -t loredex .
 
 # --- deps -------------------------------------------------------------------
-FROM node:20-slim AS deps
+FROM node:26.14.0-slim AS deps
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
@@ -26,7 +26,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 # as real directories in the runtime image — and pnpm's default node_modules is
 # a tree of symlinks into .pnpm, which does not survive a COPY. The hoisted
 # linker produces a plain, self-contained node_modules instead.
-FROM node:20-slim AS prod-deps
+FROM node:26.14.0-slim AS prod-deps
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
@@ -37,7 +37,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile --prod --node-linker=hoisted
 
 # --- build ------------------------------------------------------------------
-FROM node:20-slim AS build
+FROM node:26.14.0-slim AS build
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
@@ -72,7 +72,7 @@ RUN pnpm exec esbuild src/worker/index.ts \
       --outfile=init-storage.js
 
 # --- runtime ----------------------------------------------------------------
-FROM node:20-slim AS runner
+FROM node:26.14.0-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production \
